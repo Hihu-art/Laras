@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id" data-versi="A">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laras — Papan Aktivitas Harian</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles-tabs.css" />
+</head>
+<body>
+  <!-- Latar angkasa beranimasi (hanya di luar panel) -->
+  <div class="space-bg" aria-hidden="true">
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+
+    <div class="light-beam beam-1"></div>
+    <div class="light-beam beam-2"></div>
+
+    <div class="stars-layer stars-far"></div>
+    <div class="stars-layer stars-near"></div>
+    <div class="stars-layer stars-twinkle"></div>
+
+    <!-- 7+ kilau empat sudut berkedip bergantian -->
+    <div class="sparkles">
+      <span class="sparkle s1"></span>
+      <span class="sparkle s2"></span>
+      <span class="sparkle s3"></span>
+      <span class="sparkle s4"></span>
+      <span class="sparkle s5"></span>
+      <span class="sparkle s6"></span>
+      <span class="sparkle s7"></span>
+      <span class="sparkle s8"></span>
+      <span class="sparkle s9"></span>
+    </div>
+
+    <!-- Planet kecil biru di pojok kiri atas -->
+    <div class="planet-small" title=""></div>
+
+    <!-- Planet besar jingga-bara + cincin miring + bulan mengorbit di pojok kanan bawah -->
+    <div class="planet-large-wrap">
+      <div class="planet-large">
+        <div class="planet-ring"></div>
+      </div>
+      <div class="moon-orbit">
+        <div class="moon"></div>
+      </div>
+    </div>
+
+    <!-- Bintang jatuh ringan looping setiap beberapa detik (aktif di Versi B) -->
+    <div class="meteor meteor-1"></div>
+    <div class="meteor meteor-2"></div>
+    <div class="meteor meteor-3"></div>
+    <div class="meteor meteor-4"></div>
+    <div class="meteor meteor-5"></div>
+    <div class="meteor meteor-6"></div>
+    <div class="meteor meteor-7"></div>
+  </div>
+
+  <!-- Kerangka utama aplikasi (dengan gutter tepi) -->
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <button
+          type="button"
+          class="drawer-toggle"
+          id="drawerToggle"
+          aria-label="Buka daftar kegiatan"
+          aria-expanded="false"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="brand-logo"
+          id="themeToggle"
+          aria-label="Ganti tema gelap atau terang"
+          aria-pressed="false"
+          title="Klik logo untuk ganti mode terang/gelap"
+        >
+          <svg class="laras-logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Busur jam -->
+            <path
+              class="logo-clock"
+              d="M74 52A26 26 0 1 0 33 70"
+              stroke-width="7.5"
+              stroke-linecap="round"
+            />
+            <!-- Penanda jam 12 & 9 -->
+            <line class="logo-clock" x1="50" y1="31" x2="50" y2="35" stroke-width="4.5" stroke-linecap="round" />
+            <line class="logo-clock" x1="31" y1="50" x2="35" y2="50" stroke-width="4.5" stroke-linecap="round" />
+            <!-- Jarum jam -->
+            <line class="logo-clock" x1="50" y1="50" x2="50" y2="39" stroke-width="5" stroke-linecap="round" />
+            <line class="logo-clock" x1="50" y1="50" x2="61" y2="57" stroke-width="5" stroke-linecap="round" />
+            <circle class="logo-clock-dot" cx="50" cy="50" r="4" />
+            <!-- Garis orbit emas -->
+            <path
+              class="logo-swoosh"
+              d="M35 72C49 62 67 52 76 41C81 35 79 30 72 29C84 28 89 36 84 46C77 59 56 71 45 81C48 84 53 86 58 87C46 87 38 80 35 72Z"
+            />
+          </svg>
+        </button>
+        <span class="brand-name">Laras</span>
+      </div>
+
+      <div class="month-label">November 2026</div>
+
+      <nav class="tab-bar" role="tablist" aria-label="Menu utama">
+        <div class="tab-pill-indicator" id="tabIndicator" aria-hidden="true"></div>
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="papan">
+          <span class="label-desktop">Daily Activity Board</span>
+          <span class="label-mobile">Papan</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="koin">
+          <span class="label-desktop">Koin Energi</span>
+          <span class="label-mobile">Koin</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tiket">
+          <span class="label-desktop">Tiketing</span>
+          <span class="label-mobile">Tiket</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="scan">
+          <span class="label-desktop">Scan Foto</span>
+          <span class="label-mobile">Scan</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="workspace" id="tab-papan">
+      <!-- Panel Kiri -->
+      <aside class="panel panel-left" id="panelLeft" aria-label="Daftar kegiatan dan koin energi">
+        <div class="add-activity-box">
+          <input
+            type="text"
+            class="activity-input"
+            id="activityInput"
+            placeholder="Tambah kegiatan baru..."
+            aria-label="Tambah kegiatan baru"
+          />
+          <button type="button" class="btn-add" id="btnAddActivity" aria-label="Tambah kegiatan">+</button>
+        </div>
+
+        <!-- Saran otomatis (demo): muncul saat mengetik dan bisa diubah pengguna -->
+        <div class="auto-suggest-box is-hidden" id="autoSuggestBox">
+          <div class="auto-suggest-header">
+            <span class="auto-suggest-badge">Saran otomatis (demo)</span>
+            <span class="auto-suggest-reason" id="autoSuggestReason"></span>
+          </div>
+          <div class="auto-suggest-controls">
+            <select id="suggestCategory" class="suggest-select" aria-label="Ubah kategori">
+              <option value="belajar">Belajar</option>
+              <option value="tugas">Tugas</option>
+              <option value="istirahat">Istirahat</option>
+              <option value="organisasi">Organisasi</option>
+              <option value="lainnya">Lainnya</option>
+            </select>
+            <select id="suggestLoad" class="suggest-select" aria-label="Ubah beban">
+              <option value="ringan">Ringan (0/jam)</option>
+              <option value="sedang">Sedang (1/jam)</option>
+              <option value="berat">Berat (2/jam)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="duration-picker" id="durationPicker" role="group" aria-label="Pilihan durasi">
+          <button type="button" class="dur-btn" data-duration="15">15 mnt</button>
+          <button type="button" class="dur-btn" data-duration="30">30 mnt</button>
+          <button type="button" class="dur-btn is-selected" data-duration="60">1 jam</button>
+          <button type="button" class="dur-btn" data-duration="120">2 jam</button>
+        </div>
+
+        <div class="custom-duration-row">
+          <label for="customDurationInput" class="custom-time-label">Durasi kustom</label>
+          <input
+            type="number"
+            id="customDurationInput"
+            class="custom-time-input"
+            min="5"
+            max="480"
+            step="5"
+            placeholder="Mis. 45"
+            aria-label="Durasi kustom dalam menit"
+          />
+          <span class="custom-unit">mnt</span>
+        </div>
+
+        <div class="custom-time-row">
+          <label for="customTimeInput" class="custom-time-label">Jam mulai (opsional)</label>
+          <input
+            type="time"
+            id="customTimeInput"
+            class="custom-time-input"
+            min="05:00"
+            max="22:45"
+            aria-label="Jam mulai kustom (opsional)"
+          />
+          <button type="button" class="btn-clear-time" id="btnClearTime" title="Kosongkan jam">Reset</button>
+        </div>
+
+        <div class="activity-list" id="activityList"></div>
+
+        <!-- Baris 10 koin energi -->
+        <div class="coin-meter-wrap">
+          <div class="coin-meter" id="coinMeter" aria-label="Koin energi hari ini: 10 dari 10">
+            <div class="coin-row" id="coinRow">
+              <span class="coin-dot is-filled" aria-hidden="true"></span>
+              <span class="coin-dot is-filled" aria-hidden="true"></span>
+              <span class="coin-dot is-filled" aria-hidden="true"></span>
+              <span class="coin-dot is-filled" aria-hidden="true"></span>
+              <span class="coin-dot is-filled" aria-hidden="true"></span>
+              <span class="coin-dot is-filled" aria-hidden="true"></span>
+              <span class="coin-dot is-filled" aria-hidden="true"></span>
+              <span class="coin-dot is-filled" aria-hidden="true"></span>
+              <span class="coin-dot is-filled" aria-hidden="true"></span>
+              <span class="coin-dot is-filled" aria-hidden="true"></span>
+            </div>
+            <span class="coin-count" id="coinCount">10/10</span>
+          </div>
+          <p class="coin-dense-note is-hidden" id="coinDenseNote">Hari ini cukup padat. Mau geser satu kegiatan?</p>
+        </div>
+      </aside>
+
+      <!-- Panel Tengah: Daily Activity Board (statis untuk Tahap 1) -->
+      <section class="panel panel-board" aria-label="Papan aktivitas mingguan">
+        <div class="board-days-header">
+          <div class="time-col-spacer">Jam</div>
+          <div class="days-chips">
+            <button type="button" class="day-chip-wrap">
+              <span class="day-chip">Sen <strong>23</strong></span>
+              <span class="day-coin">0/10</span>
+            </button>
+            <button type="button" class="day-chip-wrap">
+              <span class="day-chip">Sel <strong>24</strong></span>
+              <span class="day-coin">0/10</span>
+            </button>
+            <button type="button" class="day-chip-wrap">
+              <span class="day-chip">Rab <strong>25</strong></span>
+              <span class="day-coin">0/10</span>
+            </button>
+            <button type="button" class="day-chip-wrap">
+              <span class="day-chip">Kam <strong>26</strong></span>
+              <span class="day-coin">0/10</span>
+            </button>
+            <button type="button" class="day-chip-wrap">
+              <span class="day-chip">Jum <strong>27</strong></span>
+              <span class="day-coin">0/10</span>
+            </button>
+            <button type="button" class="day-chip-wrap">
+              <span class="day-chip">Sab <strong>28</strong></span>
+              <span class="day-coin">0/10</span>
+            </button>
+            <button type="button" class="day-chip-wrap is-today">
+              <span class="day-chip">Min <strong>29</strong></span>
+              <span class="day-coin">7/10</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="board-toast is-hidden" id="boardToast" role="status" aria-live="polite"></div>
+
+        <div class="board-scroll">
+          <div class="board-grid" id="boardGrid">
+            <div class="empty-board-hint" id="emptyBoardHint">Tambah kegiatan atau foto jadwalmu.</div>
+            <div class="board-blocks-overlay" id="boardBlocksOverlay"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB KOIN ENERGI (Tahap 5) -->
+    <section class="panel panel-koin is-hidden" id="tab-koin" aria-label="Koin Energi">
+      <div class="koin-page">
+        <h2 class="koin-page-title">⚡ Koin Energi Minggu Ini</h2>
+        <p class="koin-page-sub">Kapasitas harian: <strong>10 koin</strong>. Sisa koin = energimu yang masih tersedia.</p>
+
+        <!-- Ringkasan per hari -->
+        <div class="koin-week-grid" id="koinWeekGrid">
+          <!-- diisi JS -->
+        </div>
+
+        <!-- Legenda beban -->
+        <div class="koin-legend">
+          <h3 class="koin-legend-title">Tarif Beban Kegiatan</h3>
+          <ul class="koin-legend-list">
+            <li><span class="koin-legend-dot beban-ringan"></span><span>Ringan (Istirahat, Olahraga) — <strong>0 koin/jam</strong>; Istirahat memulihkan +1 koin/jam</span></li>
+            <li><span class="koin-legend-dot beban-sedang"></span><span>Sedang (Belajar rutin, Organisasi) — <strong>1 koin/jam</strong></span></li>
+            <li><span class="koin-legend-dot beban-berat"></span><span>Berat (Ujian, Deep work, Coding) — <strong>2 koin/jam</strong></span></li>
+          </ul>
+        </div>
+
+        <!-- Detail hari ini -->
+        <div class="koin-today-detail" id="koinTodayDetail">
+          <!-- diisi JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB TIKETING (Tahap 5) -->
+    <section class="panel panel-tiket is-hidden" id="tab-tiket" aria-label="Tiketing">
+      <div class="tiket-page">
+        <h2 class="tiket-page-title">🎫 Tiketing — Komitmen 20 Menit</h2>
+        <p class="tiket-page-sub">Pilih satu tindakan kecil yang bisa diselesaikan dalam 20 menit. Minta saksi tandatangan, lalu centang setelah selesai!</p>
+
+        <form class="tiket-form" id="tiketForm" novalidate>
+          <div class="tiket-field">
+            <label class="tiket-label" for="tiketNama">Namamu</label>
+            <input class="tiket-input" type="text" id="tiketNama" placeholder="Mis. Agha" autocomplete="off" />
+          </div>
+          <div class="tiket-field">
+            <label class="tiket-label" for="tiketTarget">Target mikro — satu tindakan spesifik</label>
+            <input class="tiket-input" type="text" id="tiketTarget" placeholder="Mis. Menulis 150 kata intro makalah" autocomplete="off" />
+          </div>
+          <div class="tiket-field">
+            <label class="tiket-label" for="tiketDurasi">Durasi (menit)</label>
+            <input class="tiket-input tiket-input-sm" type="number" id="tiketDurasi" value="20" min="5" max="60" step="5" />
+          </div>
+          <div class="tiket-field">
+            <label class="tiket-label" for="tiketSaksi">Nama saksi (teman)</label>
+            <input class="tiket-input" type="text" id="tiketSaksi" placeholder="Mis. Reza" autocomplete="off" />
+          </div>
+
+          <div class="tiket-actions">
+            <button type="button" class="btn-tiket-saksi" id="btnTiketSaksi">✍️ Tanda tangan saksi</button>
+            <span class="tiket-saksi-status" id="tiketSaksiStatus" aria-live="polite"></span>
+          </div>
+
+          <label class="tiket-check-wrap" id="tiketCheckWrap" aria-disabled="true">
+            <input type="checkbox" id="tiketDone" class="tiket-check" disabled />
+            <span class="tiket-check-label">Terselesaikan ✅</span>
+          </label>
+
+          <p class="tiket-note">Centang "Terselesaikan" hanya setelah saksi sudah tanda tangan.</p>
+        </form>
+
+        <!-- Daftar tiket tersimpan -->
+        <div class="tiket-list-wrap" id="tiketListWrap">
+          <h3 class="tiket-list-title">Riwayat Tiket</h3>
+          <div class="tiket-list" id="tiketList"><!-- diisi JS --></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB SCAN FOTO (Tahap 4) -->
+    <section class="panel panel-scan is-hidden" id="tab-scan" aria-label="Scan Foto">
+      <div class="scan-page">
+        <h2 class="scan-page-title">📷 Scan Foto Jadwal</h2>
+        <p class="scan-page-sub">Unggah foto jadwal tulisan tanganmu. Laras akan "membaca" dan memasukkannya ke papan.</p>
+        <p class="scan-demo-badge">🔬 Mode demo: hasil yang muncul adalah contoh tetap</p>
+
+        <label class="scan-upload-label" for="scanFileInput" id="scanUploadLabel">
+          <span class="scan-upload-icon">📸</span>
+          <span class="scan-upload-text">Pilih foto jadwal</span>
+          <input type="file" id="scanFileInput" accept="image/*" class="scan-file-input" aria-label="Unggah foto jadwal" />
+        </label>
+
+        <!-- Preview foto + animasi garis pindai -->
+        <div class="scan-preview-wrap is-hidden" id="scanPreviewWrap">
+          <img class="scan-preview-img" id="scanPreviewImg" src="" alt="Foto jadwal yang diunggah" />
+          <div class="scan-line-overlay is-hidden" id="scanLineOverlay" aria-hidden="true">
+            <div class="scan-line"></div>
+          </div>
+        </div>
+
+        <p class="scan-status" id="scanStatus" aria-live="polite"></p>
+
+        <button type="button" class="btn-scan-ulang is-hidden" id="btnScanUlang">🔄 Scan ulang foto lain</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="data-aturan.js"></script>
+  <script src="data-jadwal.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
